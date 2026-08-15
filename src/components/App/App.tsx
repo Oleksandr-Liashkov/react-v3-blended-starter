@@ -1,9 +1,9 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import PostList from "../PostList/PostList";
 import SearchBox from "../SearchBox/SearchBox";
 import { fetchPosts } from "../../services/postService";
 // import Modal from "../Modal/Modal";
-// import Pagination from "../Pagination/Pagination";
+import Pagination from "../Pagination/Pagination";
 
 import css from "./App.module.css";
 import { useState } from "react";
@@ -18,18 +18,26 @@ export default function App() {
   const { data } = useQuery({
     queryKey: ["posts", debouncedSearchQuery, currentPage],
     queryFn: () => fetchPosts(debouncedSearchQuery, currentPage),
+    placeholderData: keepPreviousData,
   });
-  console.log(data);
 
+  const posts = data?.data || [];
+  const totalPages = data?.totalPosts ? Math.ceil(data?.totalPosts / 8) : 0;
   return (
     <div className={css.app}>
       <header className={css.toolbar}>
         <SearchBox value={searchQuery} onSearch={setSearchQuery} />
-        {/* <Pagination /> */}
+        {totalPages > 1 && (
+          <Pagination
+            totalPages={totalPages}
+            currentPage={currentPage}
+            onPageChange={setCurrentPage}
+          />
+        )}
         <button className={css.button}>Create post</button>
       </header>
       {/* <Modal>Передати через children компонент CreatePostForm або EditPostForm</Modal> */}
-      {data && data.length > 0 && <PostList posts={data} />}
+      {posts.length > 0 && <PostList posts={posts} />}
     </div>
   );
 }
