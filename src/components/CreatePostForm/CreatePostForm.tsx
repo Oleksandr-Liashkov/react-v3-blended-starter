@@ -1,11 +1,53 @@
 import * as Yup from "yup";
-import { Field, Form, Formik, FormikHelpers, ErrorMessage } from "formik";
+import { Field, Form, Formik, ErrorMessage, type FormikHelpers } from "formik";
 
 import css from "./CreatePostForm.module.css";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { createPost } from "../../services/postService";
 
-export default function PostForm() {
+interface FormValues {
+  title: string;
+  body: string;
+}
+
+const formValues: FormValues = {
+  title: "",
+  body: "",
+};
+
+interface PostFormProps {
+  onClose: () => void;
+}
+
+const postFormSchema = Yup.object().shape({
+  title: Yup.string()
+    .min(3, "At least 3 characters")
+    .max(50, "Must be no more 50 characters")
+    .required("Title is required"),
+  body: Yup.string().max(500, "No more 500 characters").required("Content is required"),
+});
+
+export default function PostForm({ onClose }: PostFormProps) {
+  const queryClient = useQueryClient();
+
+  const { mutate, isPending } = useMutation({
+    mutationFn: createPost,
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["posts"],
+      });
+      alert("Post successfully created");
+      onClose();
+    },
+  });
+
+  const handleSubmit = (values: FormValues, actions: FormikHelpers<FormValues>) => {
+    mutate(values);
+    actions.resetForm();
+  };
+
   return (
-    <Formik initialValues={} onSubmit={} validationSchema={}>
+    <Formik initialValues={formValues} onSubmit={handleSubmit} validationSchema={postFormSchema}>
       <Form className={css.form}>
         <div className={css.formGroup}>
           <label htmlFor="title">Title</label>
@@ -23,7 +65,7 @@ export default function PostForm() {
           <button type="button" className={css.cancelButton}>
             Cancel
           </button>
-          <button type="submit" className={css.submitButton} disabled={}>
+          <button type="submit" className={css.submitButton} disabled={isPending}>
             Create post
           </button>
         </div>

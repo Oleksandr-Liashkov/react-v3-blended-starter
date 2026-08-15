@@ -2,10 +2,19 @@ import * as Yup from "yup";
 import { ErrorMessage, Field, Form, Formik } from "formik";
 
 import css from "./EditPostForm.module.css";
+import type { Post } from "../../types/post";
 
-export default function EditPostForm() {
+interface EditFormPostProps {
+  editedPost: Post;
+  onClose: () => void;
+}
+
+export default function EditPostForm({ editedPost, onClose }: EditFormPostProps) {
+  const handleSubmit = (values: Post) => {
+    console.log(values);
+  };
   return (
-    <Formik initialValues={} onSubmit={} validationSchema={}>
+    <Formik initialValues={editedPost} onSubmit={handleSubmit}>
       <Form className={css.form}>
         <div className={css.formGroup}>
           <label htmlFor="title">Title</label>
@@ -23,7 +32,7 @@ export default function EditPostForm() {
           <button type="button" className={css.cancelButton}>
             Cancel
           </button>
-          <button type="submit" className={css.submitButton} disabled={}>
+          <button type="submit" className={css.submitButton} disabled={false}>
             Edit post
           </button>
         </div>
